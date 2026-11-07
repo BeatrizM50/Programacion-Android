@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F3F0">
+  <title>El Pistón · Taller automotriz</title>
+  <meta name="description" content="El Pistón: control de órdenes, clientes, vehículos, inventario y reportes para el taller. Funciona sin conexión.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar" id="topbar">
+      <button class="icon-btn topbar-menu" data-action="open-drawer" aria-label="Abrir menú">
+        <span data-icon="menu"></span>
+      </button>
+      <nav class="crumbs" aria-label="Ruta">
+        <span class="crumbs-root">Taller</span>
+        <span class="crumbs-sep">/</span>
+        <strong id="crumb-current">Panel</strong>
+      </nav>
+      <div class="topbar-actions">
+        <button class="bell" data-action="toggle-alerts" aria-label="Alertas" aria-haspopup="true">
+          <span data-icon="calendar-check"></span>
+          <span class="bell-badge" id="bell-count">6</span>
+        </button>
+        <span class="topbar-divider"></span>
+        <button class="avatar avatar-r" data-action="user" aria-label="Recepción">R</button>
+      </div>
+      <div class="alerts-pop" id="alerts-pop" hidden></div>
+    </header>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <div class="drawer-backdrop" data-action="close-drawer" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Menú principal" aria-hidden="true"></aside>
+
+  <div class="modal-root" id="modal-root" hidden></div>
+  <div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/screens.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
