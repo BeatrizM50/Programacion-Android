@@ -105,7 +105,6 @@ AgroAcopio/
 │   ├── test/               24 pruebas unitarias.
 │   ├── capturas/           Capturas de pantalla de la app (1.jpg … 10.jpg).
 │   └── README.md
-├── docs/                   PDFs del enunciado, arquitectura y reglas de negocio.
 └── README.md               Este documento.
 ```
 
@@ -850,17 +849,11 @@ Checklist recomendado:
 - [ ] `web/` compila (`npm run build`).
 - [ ] `mobile/` pasa `flutter analyze` y `flutter test`.
 - [ ] APK generado en una máquina con acceso a Maven/Google.
-- [ ] `docs/` y `mobile/capturas/` incluidos.
+- [ ] `mobile/capturas/` incluidos.
 - [ ] Leer las [Limitaciones](#14-limitaciones-y-seguridad) antes de presentar.
 
 ---
 
 ## 16. Documentación
-
-En `docs/`:
-
-- `Prueba_Final_1ra_Convocatoria.pdf` — enunciado de la prueba.
-- `Arquitectura_AgroAcopio.pdf` — arquitectura del sistema.
-- `Reglas_Negocio_y_Alcance_Plataformas_AgroAcopio.pdf` — reglas y alcance.
 
 En `mobile/capturas/` hay diez capturas de la app (`1.jpg` … `10.jpg`).
