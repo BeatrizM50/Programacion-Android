@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.idea/
+.vscode/
+.env
+.env.local
+*.log

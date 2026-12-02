@@ -1,0 +1,234 @@
+AgroAcopio: plataforma de gestión de un centro 
+de acopio agropecuario
+Prueba Final, Primera Convocatoria, Ingeniería Informática, 3er año
+Asignaturas: Programación para Dispositivos Móviles y Programación Web
+Tecnología: PocketBase (servidor), React (web) y Flutter para Android (móvil)
+Confeccionado por: Ing. Roilán Rodríguez Castillo
+Entrega: 2 de diciembre de 2026
+Contexto
+“AgroAcopio” es un centro de acopio de una cooperativa agropecuaria. Los 
+productores de la zona llevan allí sus cosechas (tomate, plátano, yuca, mango, 
+calabaza y similares). El centro las pesa, las revisa, las paga según su calidad y las 
+envía a varios puntos de venta. Casi todo son productos perecederos.
+Hoy el centro lo lleva todo en una libreta y en papeles sueltos, y eso causa 
+problemas concretos:
+ Un productor viaja horas con su cosecha sin saber si el centro puede 
+recibirla ese día.
+ El peso, la calidad y el precio se anotan a mano, y después el productor 
+discute lo que se le asignó.
+ Nadie sabe con certeza cuánto hay de cada producto en el almacén ni de 
+qué día es cada lote.
+ Los productos se vencen porque se despacha el último que llegó y no el 
+más antiguo.
+ No se sabe cuánto se le debe a cada productor. Hay pagos parciales sin 
+registro y pagos duplicados.
+ Cuando un productor pregunta cómo le fue con su última entrega, nadie 
+recuerda el detalle.
+La dirección quiere reemplazar los papeles con una plataforma de tres piezas que
+comparten los mismos datos:
+1. Un servidor central (PocketBase) que guarda la información y hace 
+cumplir las reglas del centro.
+
+2. Un panel de administración web (React) para el personal del centro.
+3. Una aplicación Android (Flutter) para los productores, con la que 
+anuncian sus entregas, siguen sus lotes y consultan lo que se les debe.
+Las dos aplicaciones no se comunican entre sí. Todo pasa por el servidor, y ambas
+lo consultan con el SDK oficial de PocketBase (JavaScript en la web, Dart en 
+Flutter).
+No hay autenticación. No existen usuarios, contraseñas, roles ni inicio de sesión 
+en ninguna de las tres piezas. Quien abre el panel web es personal del centro por 
+definición, y el productor se identifica en la app con su código de productor.
+Cómo vive un lote
+Cada entrega de un productor se registra como un lote de un solo producto. Un 
+lote nace cuando el productor anuncia su entrega o cuando el personal la 
+registra. Cuando llega al centro se pesa, se revisa y se le asigna una calidad. Si 
+pasa el control, queda en el almacén y se despacha a los puntos de venta. Si no, se
+rechaza y no se paga.
+Las etapas (valores del campo estado) son: anunciado, recibido, en_control y 
+aceptado. Hay además tres salidas: rechazado y cancelado. (aceptado también es un 
+estado final.)
+Los cambios permitidos son estos, y ninguno más:
+De A Qué significa
+Quién lo hace 
+desde la interfaz
+anunciado recibido El lote llega al 
+centro. Se 
+registran peso 
+bruto y peso del 
+recipiente
+Panel web
+recibido en_control Empieza la 
+revisión de 
+calidad
+Panel web
+en_control aceptado Pasa el control. Se 
+asigna la calidad 
+(A, B o C) y se fija 
+Panel web
+
+De A Qué significa
+Quién lo hace 
+desde la interfaz
+el precio por kilo
+en_control rechazado No pasa el control.
+Se registra el 
+motivo
+Panel web
+anunciado cancelado Solo antes de 
+llegar al centro, a 
+petición del 
+productor
+App móvil (o 
+panel web)
+Un lote aceptado, rechazado o cancelado no cambia más de etapa. Un lote aceptado
+sí sigue vivo en el almacén: sus existencias bajan a medida que se despacha.
+Qué hace cada pieza
+Panel de administración web (personal del centro)
+El personal necesita:
+ Registrar productores. Al registrarlo, el sistema le asigna su código de 
+productor.
+ Mantener el catálogo de productos (precio vigente por kilo y vida útil en 
+días) y los puntos de venta.
+ Registrar un lote que llega sin aviso previo, o recibir uno anunciado desde 
+la app.
+ Ver todos los lotes con su etapa. Filtrar por etapa, producto y productor, y 
+buscar por código o nombre.
+ Registrar el pesaje (peso bruto y peso del recipiente), pasar el lote a control 
+y decidir: aceptarlo con su calidad o rechazarlo con un motivo.
+ Ver el inventario: cuántos kilos hay de cada producto, de qué lotes, con su 
+fecha de vencimiento y ordenado por el que vence primero. Ver cuáles 
+lotes están por vencer.
+ Registrar los despachos a los puntos de venta, indicando de qué lote sale 
+cada cantidad.
+ Ver la cuenta de cada productor: lo que se le acredita por sus lotes 
+aceptados, lo que ya se le pagó y lo que se le debe. Registrar pagos.
+
+ Ver el historial completo de un lote (cada cambio de etapa con su fecha), el 
+de un productor y el de un punto de venta.
+ Ver una visión de conjunto: lotes por etapa, kilos por producto, lotes por 
+vencer y deuda total con los productores.
+Cuando otra persona cambia algo (desde otro navegador o desde la app de un 
+productor), el panel lo refleja sin recargar la página.
+Aplicación móvil (productores)
+El productor necesita:
+ Entrar con su código de productor, que la app guarda para no pedirlo de 
+nuevo.
+ Anunciar una entrega: producto, cantidad estimada en kilos, fecha 
+prevista de llegada y, opcionalmente, hasta 3 fotos del lote. El servidor le 
+devuelve el código del lote.
+ Ver la lista de sus lotes con la etapa de cada uno, y filtrarla por etapa.
+ Ver el detalle de un lote: etapa, línea de tiempo con las fechas de cada 
+cambio, y, una vez pesado y clasificado, el peso neto, la calidad, el precio 
+por kilo y el valor. Si fue rechazado, ve el motivo.
+ Cancelar un anuncio mientras siga en anunciado, con confirmación.
+ Ver su cuenta: total acreditado, total pagado y saldo pendiente, además del
+historial de pagos recibidos.
+ Ver los precios vigentes de cada producto y el factor de cada calidad, para 
+saber qué le conviene entregar.
+ Ver el cambio de etapa de un lote en pantalla en el momento en que el 
+centro lo hace, sin refrescar.
+ Abrir la app sin conexión y ver su código, sus lotes y su cuenta con el 
+último dato conocido, con un aviso claro de que puede estar 
+desactualizado. Las acciones que requieren el servidor se deshabilitan sin 
+conexión.
+La app no envía notificaciones push, correos ni mensajes. El productor la 
+consulta cuando quiere. Los productores no se registran solos: los registra el 
+centro.
+
+Garantías que debe dar el servidor
+Estas cosas deben ser verdad aunque alguien use el sistema de forma incorrecta o
+malintencionada, saltándose las dos interfaces y hablando directamente con la 
+API.
+1. Orden del proceso. Un lote solo avanza como indica la tabla de cambios. 
+Ninguna petición puede saltarse etapas, y un lote rechazado, cancelado o 
+aceptado no cambia más de etapa.
+2. Historial. Cada cambio de etapa queda registrado con la fecha en que 
+ocurrió. El registro lo escribe el propio servidor al validar el cambio. Nadie 
+puede crear, editar ni borrar eventos a través de la API.
+3. Existencias. De un lote nunca se puede despachar más de lo que tiene. Si 
+dos despachos simultáneos piden más de lo que queda, solo el que cabe se 
+acepta y el otro recibe un error claro.
+4. Primero vence, primero sale. No se puede despachar un lote aceptado
+mientras exista otro del mismo producto con existencias y con vencimiento
+anterior. Tampoco se puede despachar un lote vencido.
+5. Pagos. Un pago nunca puede superar el saldo pendiente del productor. Si 
+dos pagos simultáneos juntos lo superarían, solo uno se acepta. Los pagos 
+no se editan ni se borran.
+6. Valores congelados. El peso bruto y el peso del recipiente se fijan al pasar 
+a recibido. La calidad y el precio por kilo se fijan al pasar a aceptado. 
+Después no se modifican.
+7. Códigos. El código del productor y el del lote los genera el servidor, son 
+únicos y ninguna petición puede fijarlos ni cambiarlos.
+8. Coherencia. Lo que muestran las aplicaciones coincide siempre con lo 
+guardado, al recargar la página, desde otro navegador o desde otro 
+teléfono.
+Limitación que debe documentarse. Como no hay autenticación, el servidor no 
+puede distinguir si una petición viene del panel o de la app. Quien conozca la 
+dirección del servidor y el código de otro productor puede ver sus datos, y una 
+petición hecha a mano puede avanzar un lote como si fuera el personal. El código
+de productor sirve de comodidad y de barrera mínima, pero no es una medida de
+seguridad fuerte. El README debe explicar esta limitación en pocas líneas y decir
+qué haría falta (autenticación y roles) para cerrarla.
+
+Reglas del centro
+Estas reglas completan el funcionamiento. No hay que decidir nada de esto, solo 
+implementarlo:
+ Un lote siempre nace en anunciado. La cantidad estimada es mayor que 
+cero y la fecha prevista no puede ser anterior a hoy.
+ El peso neto es el peso bruto menos el peso del recipiente (el de las jabas, 
+cajas o sacos en que viene la cosecha). El peso del recipiente no puede ser 
+mayor que el peso bruto y el peso neto debe ser mayor que cero. No se 
+guarda, se calcula.
+ La calidad se paga con un factor sobre el precio del producto: A paga el 100 
+%, B paga el 70 % y C paga el 40 %.
+ El valor de un lote aceptado es el peso neto por el precio por kilo por el 
+factor de su calidad. No se guarda, se calcula.
+ El precio por kilo se copia al lote al aceptarlo. Si el centro cambia después 
+el precio del producto, los lotes ya aceptados no cambian.
+ El vencimiento de un lote es la fecha de recepción más la vida útil de su 
+producto en días. No se guarda, se calcula.
+ La existencia de un lote es su peso neto menos la suma de sus despachos. 
+La existencia de un producto es la suma de las existencias de sus lotes 
+aceptados. Ninguna se guarda.
+ El saldo de un productor es la suma del valor de sus lotes aceptados menos 
+la suma de sus pagos. No se guarda.
+ Un lote rechazado necesita un motivo y no se paga.
+ Un lote solo se cancela mientras esté anunciado.
+ El teléfono del productor es único y tiene 8 dígitos.
+ Los lotes, los despachos, los pagos y los eventos no se borran. No se puede 
+borrar un productor, un producto ni un punto de venta que tenga registros 
+asociados. El historial se conserva siempre.
+Datos de prueba
+El proyecto debe arrancar con, al menos:
+ 4 productos con vidas útiles distintas (por ejemplo 3, 5, 10 y 30 días).
+ 6 productores, con al menos 1 sin ningún lote.
+ 3 puntos de venta.
+
+ 12 lotes que cubran las 5 etapas (anunciado, recibido, en_control, aceptado, 
+rechazado y cancelado) y las 3 calidades.
+ Al menos 2 lotes aceptados del mismo producto con vencimientos distintos 
+(para probar la regla del que vence primero), 1 lote aceptado ya vencido y 
+1 lote con despachos parciales.
+ Despachos a más de un punto de venta.
+ Pagos suficientes para que 1 productor tenga saldo cero y otro tenga saldo 
+pendiente.
+ Los eventos correspondientes a cada lote, coherentes con su etapa actual.
+ Las fechas se calculan a partir de la fecha actual, para que los datos no 
+queden vencidos con el paso de los días.
+Entregables
+Un único repositorio de GitHub con tres carpetas (backend/, web/ y mobile/) y un 
+historial de commits que refleje el avance del trabajo. No se aceptan archivos .rar
+ni .zip.
+1. Código completo y compilable de las tres piezas.
+2. README.md en la raíz que explique cómo levantar el proyecto desde cero 
+en una máquina limpia (servidor, panel web y app móvil, en ese orden), la 
+versión de Flutter y de PocketBase usadas, el application id, cómo generar 
+el APK release, la estructura de carpetas y la limitación de seguridad 
+descrita arriba.
+3. .gitignore correcto en cada carpeta, sin dependencias ni archivos de 
+compilación (node_modules/, build/, .dart_tool/, .idea/). La carpeta pb_data/ sí 
+se incluye en el repositorio, con los datos de prueba ya cargados, para que 
+el servidor arranque con datos en una máquina limpia.
+Defensa
+Se realizará una defensa individual con demostración en vivo de las tres piezas 
+funcionando juntas.
